@@ -337,14 +337,13 @@ export default {
         } else if (message.event === 'toggle-open') {
           this.$store.dispatch('appConfig/toggleWidgetOpen', message.isOpen);
 
-          // Magnero: skip the home view and open straight into the chat.
-          const shouldShowChatView =
-            ['home'].includes(this.$route.name) && message.isOpen;
           const shouldShowHomeView =
             !message.isOpen &&
             ['unread-messages', 'campaigns'].includes(this.$route.name);
 
-          if (shouldShowChatView) {
+          // Magnero: skip the home view and open straight into the chat.
+          // showChatView checks the route itself, once the router is ready.
+          if (message.isOpen) {
             this.showChatView();
           }
           if (shouldShowHomeView) {
@@ -367,10 +366,12 @@ export default {
       RNHelper.sendMessage(loadedEventConfig());
     },
     // Magnero: the same choice as the home view's "Start Conversation"
-    // button. Wait for old conversations, so that a returning visitor does
-    // not get the pre-chat form again.
+    // button. Wait for the router's first route: a site may open the widget
+    // as soon as it is ready, before the route is set. Wait for old
+    // conversations too, so that a returning visitor does not get the
+    // pre-chat form again.
     async showChatView() {
-      await this.oldConversationsRequest;
+      await Promise.all([this.router.isReady(), this.oldConversationsRequest]);
       if (this.$route.name !== 'home') return;
       const name =
         this.preChatFormEnabled && !this.conversationSize
