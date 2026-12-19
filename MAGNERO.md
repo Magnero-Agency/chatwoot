@@ -36,6 +36,10 @@ file, set the image of both `chatwoot` and `chatwoot-worker` to the new tag,
 then deploy. The container runs `db:chatwoot_prepare` on start, so database
 migrations run by themselves.
 
+The image is private. Dokploy pulls it with the "GHCR Magnero" registry
+(Settings → Registry), a classic token with only `read:packages`. The token
+expires on 2027-12-19: make a new one before that date.
+
 Back up the Chatwoot database before you deploy a new upstream version.
 
 To roll back a build of the same upstream version, put the previous image
@@ -54,3 +58,6 @@ git tag magnero-v<new>-1 && git push origin magnero-v<new>-1
 
 Read the upstream release notes before you deploy, especially for database
 migrations. Test the widget on the test inbox before you switch production.
+Test the first open with an empty browser cache too: the widget loads its
+views on demand, and a site that opens the widget at once must still land in
+the chat.
