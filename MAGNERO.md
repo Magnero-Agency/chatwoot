@@ -13,6 +13,7 @@ them.
 |---|---|
 | The web widget opens straight into the chat. It skips the home view with "Start Conversation". If the inbox has a pre-chat form and the visitor has no conversation yet, the form opens first. The chat has no back button. | `app/javascript/widget/App.vue`, `app/javascript/widget/components/layouts/ViewWithHeader.vue` |
 | No "Powered by Chatwoot" footer in the widget or on the CSAT survey page. It uses Chatwoot's own `disableBranding` switch. | `app/views/widgets/show.html.erb`, `app/javascript/survey/views/Response.vue` |
+| When an agent or a bot types, the contact sees "typing…" on WhatsApp (Twilio) and Facebook Messenger too, not only in the web widget. Twilio also marks the contact's message as read. Not for private notes, Instagram or messages older than a day. | `app/services/conversations/typing_status_manager.rb`, `app/jobs/conversations/channel_typing_job.rb`, `spec/jobs/conversations/channel_typing_job_spec.rb` |
 | The "Magnero image" workflow builds the Docker image. | `.github/workflows/magnero-image.yml` |
 
 The upstream workflows stay disabled in this fork. Only "Magnero image" runs.
