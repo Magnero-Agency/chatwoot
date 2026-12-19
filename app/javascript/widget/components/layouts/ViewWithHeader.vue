@@ -44,9 +44,9 @@ export default {
       );
     },
     showBackButton() {
-      return ['article-viewer', 'messages', 'prechat-form'].includes(
-        this.$route.name
-      );
+      // Magnero: the widget skips the home view, so the chat has no back
+      // button.
+      return ['article-viewer'].includes(this.$route.name);
     },
     isOnArticleViewer() {
       return ['article-viewer'].includes(this.$route.name);

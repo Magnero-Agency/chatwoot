@@ -40,6 +40,8 @@ export default {
     return {
       isMobile: false,
       campaignsSnoozedTill: undefined,
+      // Magnero: resolves when the visitor's old conversations are loaded.
+      oldConversationsRequest: Promise.resolve(),
     };
   },
   computed: {
@@ -99,7 +101,9 @@ export default {
       this.registerListeners();
       this.sendLoadedEvent();
     } else {
-      this.fetchOldConversations();
+      // Magnero: a widget page opened on its own (pop-out) is already open.
+      this.oldConversationsRequest = this.fetchOldConversations();
+      this.showChatView();
       this.fetchAvailableAgents(websiteToken);
       this.setLocale(getLocale(window.location.search));
     }
@@ -277,7 +281,9 @@ export default {
         if (message.event === 'config-set') {
           this.setLocale(message.locale);
           this.setBubbleLabel();
-          this.fetchOldConversations().then(() => this.setUnreadView());
+          this.oldConversationsRequest = this.fetchOldConversations().then(() =>
+            this.setUnreadView()
+          );
           this.fetchAvailableAgents(websiteToken);
           this.setAppConfig(message);
           this.$store.dispatch('contacts/get');
@@ -331,16 +337,15 @@ export default {
         } else if (message.event === 'toggle-open') {
           this.$store.dispatch('appConfig/toggleWidgetOpen', message.isOpen);
 
-          const shouldShowMessageView =
-            ['home'].includes(this.$route.name) &&
-            message.isOpen &&
-            this.messageCount;
+          // Magnero: skip the home view and open straight into the chat.
+          const shouldShowChatView =
+            ['home'].includes(this.$route.name) && message.isOpen;
           const shouldShowHomeView =
             !message.isOpen &&
             ['unread-messages', 'campaigns'].includes(this.$route.name);
 
-          if (shouldShowMessageView) {
-            this.router.replace({ name: 'messages' });
+          if (shouldShowChatView) {
+            this.showChatView();
           }
           if (shouldShowHomeView) {
             this.$store.dispatch('conversation/setUserLastSeen');
@@ -360,6 +365,18 @@ export default {
     },
     sendRNWebViewLoadedEvent() {
       RNHelper.sendMessage(loadedEventConfig());
+    },
+    // Magnero: the same choice as the home view's "Start Conversation"
+    // button. Wait for old conversations, so that a returning visitor does
+    // not get the pre-chat form again.
+    async showChatView() {
+      await this.oldConversationsRequest;
+      if (this.$route.name !== 'home') return;
+      const name =
+        this.preChatFormEnabled && !this.conversationSize
+          ? 'prechat-form'
+          : 'messages';
+      this.router.replace({ name });
     },
     setCampaignReadData(snoozedTill) {
       if (snoozedTill) {
