@@ -1,5 +1,6 @@
 # Builds the Magnero Chatwoot image and pushes it to GitHub Container Registry.
-# A tag such as magnero-v4.20.2-1 becomes ghcr.io/magnero-agency/chatwoot:magnero-v4.20.2-1.
+# A tag such as magnero-v4.21.0-3 becomes ghcr.io/magnero-agency/chatwoot:magnero-v4.21.0-3
+# and moves ghcr.io/magnero-agency/chatwoot:magnero-v4.21.0 to it.
 # How to release and deploy: MAGNERO.md.
 name: Magnero image
 
@@ -12,6 +13,11 @@ on:
 permissions:
   contents: read
   packages: write
+
+# One build at a time, so the moving tag ends on the newest build.
+concurrency:
+  group: magnero-image
+  cancel-in-progress: false
 
 env:
   IMAGE: ghcr.io/magnero-agency/chatwoot
@@ -27,8 +33,16 @@ jobs:
       - name: Set Chatwoot edition
         run: echo -en '\nENV CW_EDITION="ee"' >> docker/Dockerfile
 
-      - name: Set image tag
-        run: echo "TAG=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_ENV"
+      # magnero-v4.21.0-3 also moves magnero-v4.21.0, the tag that Dokploy uses.
+      - name: Set image tags
+        id: tags
+        run: |
+          tag="${GITHUB_REF_NAME//\//-}"
+          tags="$IMAGE:$tag"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$tag" =~ ^(magnero-v[0-9]+\.[0-9]+\.[0-9]+)-[0-9]+$ ]]; then
+            tags="$tags,$IMAGE:${BASH_REMATCH[1]}"
+          fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -47,7 +61,9 @@ jobs:
           file: docker/Dockerfile
           platforms: linux/amd64
           push: true
-          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          tags: ${{ steps.tags.outputs.tags }}
           labels: org.opencontainers.image.source=https://github.com/Magnero-Agency/chatwoot
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # The cache lives in the registry: GitHub's own cache is not shared
+          # between tags, so every build installed all gems again.
+          cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache
+          cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true

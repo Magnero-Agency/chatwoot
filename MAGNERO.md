@@ -24,18 +24,35 @@ The upstream workflows stay disabled in this fork. Only "Magnero image" runs.
    `magnero-v4.21.0-1`. Raise `<n>` for each new build of the same upstream
    version.
 2. The "Magnero image" workflow builds `linux/amd64` and pushes
-   `ghcr.io/magnero-agency/chatwoot:<tag>`. It takes about 20 to 30 minutes.
-   The build uses the same edition (`CW_EDITION=ee`) as the official
-   `chatwoot/chatwoot` image.
+   `ghcr.io/magnero-agency/chatwoot:<tag>`. It also moves the tag without
+   `-<n>`, for example `magnero-v4.21.0`, to this build. The build uses the
+   same edition (`CW_EDITION=ee`) as the official `chatwoot/chatwoot` image.
+3. The build cache is the `buildcache` tag in the same registry. A build that
+   changes no gems takes about 5 to 10 minutes. A new upstream version takes
+   20 to 30 minutes.
 
-Do not name tags `v*`: the upstream publish workflows react to those.
+Do not name tags `v*`: the upstream publish workflows react to those. Push one
+build tag at a time: the workflow runs one build at a time, and GitHub drops a
+waiting build when another one is queued after it.
 
 ## Deploy
 
-Dokploy (north) → Internal Services → `chatwoot` compose. In the compose
-file, set the image of both `chatwoot` and `chatwoot-worker` to the new tag,
-then deploy. The container runs `db:chatwoot_prepare` on start, so database
-migrations run by themselves.
+Dokploy (north) → Internal Services → `chatwoot` compose. The services
+`chatwoot` and `chatwoot-worker` share one image line in the `x-chatwoot-base`
+block. It names the moving tag of the upstream version and always pulls:
+
+```yaml
+image: ghcr.io/magnero-agency/chatwoot:magnero-v4.21.0
+pull_policy: always
+```
+
+- A new build of the same upstream version: press Deploy. Nothing changes in
+  the compose file.
+- A new upstream version: back up the database, change the tag in the image
+  line, then deploy.
+
+The container runs `db:chatwoot_prepare` on start, so database migrations run
+by themselves.
 
 The image is private. Dokploy pulls it with the "GHCR Magnero" registry
 (Settings → Registry), a classic token with only `read:packages`. The token
@@ -43,9 +60,11 @@ expires on 2027-12-19: make a new one before that date.
 
 Back up the Chatwoot database before you deploy a new upstream version.
 
-To roll back a build of the same upstream version, put the previous image
-back and deploy again. A new upstream version usually migrates the database,
-and the older image may not run on it. Then restore the backup as well.
+To roll back a build of the same upstream version, put the previous build's
+own tag in the image line, for example `magnero-v4.21.0-2`, and deploy again.
+Go back to the moving tag after the fix. A new upstream version usually
+migrates the database, and the older image may not run on it. Then restore the
+backup as well.
 
 ## Upgrade to a new upstream version
 
