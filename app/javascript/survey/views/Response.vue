@@ -214,7 +214,8 @@ export default {
         />
       </div>
       <div class="mb-3">
-        <Branding />
+        <!-- Magnero: never show the "Powered by Chatwoot" footer. -->
+        <Branding disable-branding />
       </div>
     </div>
   </div>
