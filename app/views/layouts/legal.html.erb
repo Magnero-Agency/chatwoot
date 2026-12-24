@@ -1,0 +1,68 @@
+<%# Magnero: layout of the public legal pages (LegalPagesController). %>
+<% en = @page[:lang] == 'en' %>
+<% links = if en
+             [['privacy', 'Privacy Policy'], ['terms', 'Terms of Service'], ['data-deletion', 'Data Deletion']]
+           else
+             [['gizlilik', 'Gizlilik Politikası'], ['kullanim-kosullari', 'Kullanım Koşulları'], ['veri-silme', 'Veri Silme']]
+           end %>
+<!DOCTYPE html>
+<html lang="<%= @page[:lang] %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= @page[:title] %> · Magnero Chat</title>
+  <link rel="alternate" hreflang="<%= en ? 'en' : 'tr' %>" href="<%= request.base_url + legal_page_path(@slug) %>">
+  <link rel="alternate" hreflang="<%= en ? 'tr' : 'en' %>" href="<%= request.base_url + legal_page_path(@page[:other]) %>">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+           font-size: 16px; line-height: 1.65; color: #1f2933; background: #ffffff; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #e4e7eb; }
+    header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 16px; padding-bottom: 16px; }
+    .brand { font-weight: 700; font-size: 18px; color: #1f2933; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+    nav a { color: #3e4c59; text-decoration: none; }
+    nav a[aria-current="page"] { color: #1f2933; font-weight: 600; }
+    nav a.lang { color: #1f6feb; }
+    main.wrap { padding-top: 40px; padding-bottom: 56px; }
+    h1 { font-size: 32px; line-height: 1.25; margin: 0 0 4px; }
+    .updated { color: #616e7c; margin: 0 0 32px; font-size: 14px; }
+    h2 { font-size: 20px; line-height: 1.35; margin: 36px 0 8px; }
+    h3 { font-size: 16px; margin: 20px 0 4px; }
+    p, ul, ol { margin: 0 0 14px; }
+    li { margin-bottom: 4px; }
+    a { color: #1f6feb; }
+    footer { border-top: 1px solid #e4e7eb; color: #616e7c; font-size: 14px; }
+    footer .wrap { padding-top: 20px; padding-bottom: 32px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="<%= legal_page_path(links.first.first) %>">Magnero Chat</a>
+      <nav>
+        <% links.each do |slug, label| %>
+          <a href="<%= legal_page_path(slug) %>"<% if slug == @slug %> aria-current="page"<% end %>><%= label %></a>
+        <% end %>
+        <a class="lang" href="<%= legal_page_path(@page[:other]) %>" hreflang="<%= en ? 'tr' : 'en' %>" lang="<%= en ? 'tr' : 'en' %>"><%= en ? 'Türkçe' : 'English' %></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <%= yield %>
+  </main>
+  <footer>
+    <div class="wrap">
+      <% if en %>
+        Magnero Chat is a service of GRL Teknoloji Ticaret Limited Şirketi (Magnero),
+      <% else %>
+        Magnero Chat, GRL Teknoloji Ticaret Limited Şirketi'nin (Magnero) hizmetidir.
+      <% end %>
+      Kaptanpaşa Mah. Piyalepaşa Bulvarı Ortadoğu Plaza No: 73 İç Kapı No: 17, Şişli, İstanbul, Türkiye ·
+      <a href="mailto:info@magneroagency.com">info@magneroagency.com</a>
+    </div>
+  </footer>
+</body>
+</html>

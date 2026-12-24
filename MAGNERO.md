@@ -1,6 +1,6 @@
 # Magnero Chatwoot
 
-This fork is the Chatwoot that runs at chat.north.magnero.com. It is an
+This fork is the Chatwoot that runs at chat.magnero.com (Magnero Chat). It is an
 upstream Chatwoot release with a few small patches. The `magnero` branch
 holds them on top of the upstream tag.
 
@@ -14,6 +14,7 @@ them.
 | The web widget opens straight into the chat. It skips the home view with "Start Conversation". If the inbox has a pre-chat form and the visitor has no conversation yet, the form opens first. The chat has no back button. | `app/javascript/widget/App.vue`, `app/javascript/widget/components/layouts/ViewWithHeader.vue` |
 | No "Powered by Chatwoot" footer in the widget or on the CSAT survey page. It uses Chatwoot's own `disableBranding` switch. | `app/views/widgets/show.html.erb`, `app/javascript/survey/views/Response.vue` |
 | When an agent or a bot types, the contact sees "typing…" on WhatsApp (Twilio) and Facebook Messenger too, not only in the web widget. Twilio also marks the contact's message as read. Not for private notes, Instagram or messages older than a day. | `app/services/conversations/typing_status_manager.rb`, `app/jobs/conversations/channel_typing_job.rb`, `spec/jobs/conversations/channel_typing_job_spec.rb` |
+| Public legal pages for Magnero Chat, in English and Turkish: `/privacy`, `/terms`, `/data-deletion`, `/gizlilik`, `/kullanim-kosullari`, `/veri-silme`. The Meta app links to them, and App Review checks them. They are cached for one hour. Edit both languages together. | `app/controllers/legal_pages_controller.rb`, `app/views/legal_pages/`, `app/views/layouts/legal.html.erb`, `config/routes.rb`, `spec/requests/legal_pages_spec.rb` |
 | The "Magnero image" workflow builds the Docker image. | `.github/workflows/magnero-image.yml` |
 
 The upstream workflows stay disabled in this fork. Only "Magnero image" runs.
