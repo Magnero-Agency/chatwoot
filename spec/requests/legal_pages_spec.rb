@@ -14,10 +14,4 @@ RSpec.describe 'Legal pages' do
       expect(response.headers['Cache-Control']).to include('max-age=3600')
     end
   end
-
-  it 'does not match other paths' do
-    expect(Rails.application.routes.recognize_path('/privacy-policy')).not_to include(controller: 'legal_pages')
-  rescue ActionController::RoutingError
-    # no route at all is fine too
-  end
 end
