@@ -10,6 +10,10 @@ Rails.application.routes.draw do
 
   post 'resend_confirmation', to: 'auth/resend_confirmations#create'
 
+  # Magnero: public legal pages for Magnero Chat (LegalPagesController).
+  get ':page', to: 'legal_pages#show', as: :legal_page, format: false,
+               constraints: { page: /privacy|terms|data-deletion|gizlilik|kullanim-kosullari|veri-silme/ }
+
   ## renders the frontend paths only if its not an api only server
   if ActiveModel::Type::Boolean.new.cast(ENV.fetch('CW_API_ONLY_SERVER', false))
     root to: 'api#index'
