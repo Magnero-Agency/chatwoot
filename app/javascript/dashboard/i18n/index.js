@@ -1,3 +1,5 @@
+import { brandMessages, installationName } from './brandMessages';
+
 // One line per dashboard locale enabled in config/initializers/languages.rb.
 // A locale enabled there but missing here renders in English until its line is added.
 const localeFiles = import.meta.glob(
@@ -50,10 +52,15 @@ const localeFiles = import.meta.glob(
 );
 
 const messages = {};
+// Magnero: installation name instead of "Chatwoot" (brandMessages.js).
+const name = installationName();
 
 Object.entries(localeFiles).forEach(([path, translations]) => {
   const locale = path.split('/')[2];
-  messages[locale] = { ...messages[locale], ...translations };
+  messages[locale] = {
+    ...messages[locale],
+    ...brandMessages(translations, name),
+  };
 });
 
 export default messages;
