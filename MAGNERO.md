@@ -26,8 +26,8 @@ The upstream workflows stay disabled in this fork. Only "Magnero image" runs.
    version.
 2. The "Magnero image" workflow builds `linux/amd64` and pushes
    `ghcr.io/magnero-agency/chatwoot:<tag>`. It also moves the tag without
-   `-<n>`, for example `magnero-v4.21.0`, to this build. The build uses the
-   same edition (`CW_EDITION=ee`) as the official `chatwoot/chatwoot` image.
+   `-<n>`, for example `magnero-v4.21.0`, to this build. The build is the
+   community edition (`CW_EDITION=ce`): see "Edition".
 3. The build cache is the `buildcache` tag in the same registry. A build that
    changes no gems takes about 5 to 10 minutes. A new upstream version takes
    20 to 30 minutes.
@@ -35,6 +35,29 @@ The upstream workflows stay disabled in this fork. Only "Magnero image" runs.
 Do not name tags `v*`: the upstream publish workflows react to those. Push one
 build tag at a time: the workflow runs one build at a time, and GitHub drops a
 waiting build when another one is queued after it.
+
+## Edition
+
+Since `magnero-v4.21.0-6` the image is Chatwoot's community edition, like the
+official `chatwoot/chatwoot:*-ce` images: the workflow deletes `enterprise/`
+before the build. Only MIT code runs.
+
+Why: the name and logos (`INSTALLATION_NAME`, `BRAND_NAME`, `LOGO*`,
+`BRAND_URL`, `WIDGET_BRAND_URL`, `TERMS_URL`, `PRIVACY_URL`) are a paid
+enterprise feature. With the enterprise code on the community plan, Super
+Admin hides them and a daily job resets them to Chatwoot's values. Without the
+enterprise code they are ordinary installation settings. None of the paid
+features was in use: the community plan turns them all off.
+
+Super Admin has no form for them. Change them with a Rails runner in the
+`chatwoot` service, for example:
+
+```sh
+bundle exec rails runner 'InstallationConfig.find_by!(name: "INSTALLATION_NAME").update!(value: "Magnero Chat")'
+```
+
+Saving clears the settings cache. Going back to the enterprise edition resets
+these settings to Chatwoot's values.
 
 ## Deploy
 
