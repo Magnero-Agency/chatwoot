@@ -77,7 +77,9 @@ jobs:
                   ;;
               esac
             done
-            specs=$(echo $specs | tr ' ' '\n' | sort -u | tr '\n' ' ')
+            # xargs trims the list: an empty list must stay empty, or rspec
+            # gets no files and runs the whole suite.
+            specs=$(printf '%s\n' $specs | sort -u | xargs)
           fi
           echo "specs=$specs" >> "$GITHUB_OUTPUT"
           echo "Specs: ${specs:-none}"
