@@ -1027,6 +1027,9 @@ en:
       mfa_invalid: 'Invalid code. Please try again.'
       mfa_expired: 'Your sign-in attempt expired. Please sign in again.'
       mfa_attempts_exhausted: 'Too many invalid codes. Please try again in a few minutes.'
+      or: 'or'
+      google: 'Sign in with Google'
+      google_not_allowed: 'This Google account is not a super admin.'
     navigation:
       label: 'Super Admin'
       suffix: 'Super Admin console'

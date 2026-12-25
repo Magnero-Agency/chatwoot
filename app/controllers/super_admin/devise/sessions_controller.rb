@@ -5,8 +5,15 @@ class SuperAdmin::Devise::SessionsController < Devise::SessionsController
   MFA_MAX_FAILED_ATTEMPTS = 5
   MFA_FAILED_ATTEMPTS_WINDOW = 15.minutes
 
+  # Magnero: also used by the Google sign-in
+  # (DeviseOverrides::OmniauthCallbacksController#sign_in_super_admin).
+  def self.mfa_challenge_for(super_admin)
+    { 'id' => super_admin.id, 'salt' => super_admin.authenticatable_salt, 'expires_at' => MFA_CHALLENGE_EXPIRY.from_now.to_i }
+  end
+
   def new
     @mfa_challenge = pending_mfa_super_admin.present?
+    @google_login = google_login_enabled?
     self.resource = resource_class.new(sign_in_params)
   end
 
@@ -44,12 +51,13 @@ class SuperAdmin::Devise::SessionsController < Devise::SessionsController
   end
 
   def start_mfa_challenge
-    session[:super_admin_mfa] = {
-      'id' => @super_admin.id,
-      'salt' => @super_admin.authenticatable_salt,
-      'expires_at' => MFA_CHALLENGE_EXPIRY.from_now.to_i
-    }
+    session[:super_admin_mfa] = self.class.mfa_challenge_for(@super_admin)
     redirect_to super_admin_session_path
+  end
+
+  # Magnero: same switches as the Google button on the dashboard login.
+  def google_login_enabled?
+    ENV['GOOGLE_OAUTH_CLIENT_ID'].present? && GlobalConfigService.load('ENABLE_GOOGLE_OAUTH_LOGIN', 'true').to_s != 'false'
   end
 
   def verify_mfa_code
