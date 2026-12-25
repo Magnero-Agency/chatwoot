@@ -18,4 +18,12 @@
       <%= render "super_admin/application/button", label: t("super_admin.login.submit"), type: "submit", extra: "h-10 w-full" %>
     <% end %>
   <% end %>
+  <%# Magnero: Google sign-in (DeviseOverrides::OmniauthCallbacksController#sign_in_super_admin). %>
+  <% if @google_login && !@mfa_challenge %>
+    <div class="my-4 flex items-center gap-3 text-label-small text-n-slate-10">
+      <span class="h-px flex-1 bg-n-slate-6"></span><%= t("super_admin.login.or") %><span class="h-px flex-1 bg-n-slate-6"></span>
+    </div>
+    <%= render "super_admin/application/button", label: t("super_admin.login.google"), icon: "i-logos-google-icon size-4", variant: :secondary,
+                                                 post_to: "/omniauth/google_oauth2", params: { super_admin: "1" }, form: { class: "w-full" }, extra: "h-10 w-full" %>
+  <% end %>
 <% end %>

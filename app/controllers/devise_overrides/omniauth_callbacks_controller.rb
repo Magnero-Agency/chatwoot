@@ -9,12 +9,37 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   end
 
   def omniauth_success
+    return sign_in_super_admin if super_admin_sign_in?
+
     get_resource_from_auth_hash
 
     @resource.present? ? sign_in_user(redirect_url: oauth_redirect_url, sso_account_id: oauth_context['sso_account_id']) : sign_up_user
   end
 
   private
+
+  # Magnero: Google sign-in for Super Admin. The Super Admin login page sends
+  # super_admin=1 with the Google request. Only a SuperAdmin account signs in,
+  # into the same :super_admin scope as the password form, and MFA still
+  # applies when it is on. Any other account gets an error and no session.
+  def super_admin_sign_in?
+    omniauth_params.to_h['super_admin'] == '1'
+  end
+
+  def sign_in_super_admin
+    get_resource_from_auth_hash
+    unless @resource.is_a?(SuperAdmin)
+      return redirect_to(new_super_admin_session_path, flash: { error: I18n.t('super_admin.login.google_not_allowed') })
+    end
+
+    if @resource.mfa_enabled?
+      session[:super_admin_mfa] = SuperAdmin::Devise::SessionsController.mfa_challenge_for(@resource)
+      return redirect_to(new_super_admin_session_path)
+    end
+
+    sign_in(:super_admin, @resource)
+    redirect_to super_admin_root_path
+  end
 
   # devise_token_auth carries Google's auth hash to omniauth_success in the cookie session.
   # Its access token and profile fields can push that cookie past the browser's 4KB limit,
