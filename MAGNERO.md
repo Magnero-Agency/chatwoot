@@ -15,7 +15,8 @@ them.
 | No "Powered by Chatwoot" footer in the widget or on the CSAT survey page. It uses Chatwoot's own `disableBranding` switch. | `app/views/widgets/show.html.erb`, `app/javascript/survey/views/Response.vue` |
 | When an agent or a bot types, the contact sees "typing…" on WhatsApp (Twilio) and Facebook Messenger too, not only in the web widget. Twilio also marks the contact's message as read. Not for private notes, Instagram or messages older than a day. | `app/services/conversations/typing_status_manager.rb`, `app/jobs/conversations/channel_typing_job.rb`, `spec/jobs/conversations/channel_typing_job_spec.rb` |
 | Public legal pages for Magnero Chat, in English and Turkish: `/privacy`, `/terms`, `/data-deletion`, `/gizlilik`, `/kullanim-kosullari`, `/veri-silme`. The Meta app links to them, and App Review checks them. They are cached for one hour. Edit both languages together. | `app/controllers/legal_pages_controller.rb`, `app/views/legal_pages/`, `app/views/layouts/legal.html.erb`, `config/routes.rb`, `spec/requests/legal_pages_spec.rb` |
-| Super Admin has a "Sign in with Google" button. Only a super admin account signs in, into the same session as the password form; two-factor authentication still applies when it is on. The Super Admin pages show the installation name. | `app/controllers/devise_overrides/omniauth_callbacks_controller.rb`, `app/controllers/super_admin/devise/sessions_controller.rb`, `app/views/super_admin/devise/sessions/new.html.erb`, `app/views/super_admin/application/_standalone.html.erb`, `app/views/super_admin/application/_brand.html.erb`, `config/locales/en.yml`, `spec/requests/super_admin_google_login_spec.rb` |
+| Super Admin has a "Sign in with Google" button. Only a super admin account signs in, into the same session as the password form; two-factor authentication still applies when it is on. The Super Admin pages show the installation name and the logo settings. | `app/controllers/devise_overrides/omniauth_callbacks_controller.rb`, `app/controllers/super_admin/devise/sessions_controller.rb`, `app/views/super_admin/devise/sessions/new.html.erb`, `app/views/super_admin/application/_standalone.html.erb`, `app/views/super_admin/application/_brand.html.erb`, `config/locales/en.yml`, `spec/requests/super_admin_google_login_spec.rb` |
+| Magnero logos for the logo settings: `logo.svg` (light theme), `logo_dark.svg` (dark theme), `logo_thumbnail.png` (512 px, sidebar and icon; `logo_thumbnail.svg` is its source). New file names, because files in `public/` are cached for a year. | `public/brand-assets/magnero/` |
 | The "Magnero image" workflow builds the Docker image. | `.github/workflows/magnero-image.yml` |
 | The "Magnero specs" workflow runs specs on pull requests. | `.github/workflows/magnero-specs.yml` |
 
@@ -53,6 +54,11 @@ enterprise feature. With the enterprise code on the community plan, Super
 Admin hides them and a daily job resets them to Chatwoot's values. Without the
 enterprise code they are ordinary installation settings. None of the paid
 features was in use: the community plan turns them all off.
+
+Current values: `INSTALLATION_NAME` and `BRAND_NAME` Magnero Chat, `LOGO`,
+`LOGO_DARK` and `LOGO_THUMBNAIL` the files in `public/brand-assets/magnero/`,
+`BRAND_URL` and `WIDGET_BRAND_URL` https://magnero.com, `TERMS_URL` and
+`PRIVACY_URL` the legal pages on chat.magnero.com.
 
 Super Admin has no form for them. Change them with a Rails runner in the
 `chatwoot` service, for example:
