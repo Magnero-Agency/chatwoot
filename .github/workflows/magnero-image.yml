@@ -29,9 +29,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Same edition as the official chatwoot/chatwoot image.
+      # Community edition, like the official chatwoot/chatwoot:*-ce images
+      # (upstream publish_foss_docker.yml): MIT code only. The enterprise code
+      # resets the branding settings to "Chatwoot" on the community plan;
+      # without it they are plain settings. MAGNERO.md, "Edition".
+      - name: Strip enterprise code
+        run: rm -rf enterprise spec/enterprise
       - name: Set Chatwoot edition
-        run: echo -en '\nENV CW_EDITION="ee"' >> docker/Dockerfile
+        run: echo -en '\nENV CW_EDITION="ce"' >> docker/Dockerfile
 
       # magnero-v4.21.0-3 also moves magnero-v4.21.0, the tag that Dokploy uses.
       - name: Set image tags
