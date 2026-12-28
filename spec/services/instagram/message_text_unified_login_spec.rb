@@ -19,6 +19,32 @@ RSpec.describe Instagram::MessageText do
     expect(request).to have_been_requested.once
   end
 
+  it 'names a contact without a display name by their username' do
+    stub_request(:get, 'https://graph.facebook.com/v22.0/nameless-ig')
+      .with(query: hash_including(access_token: channel.access_token))
+      .to_return(body: { id: 'nameless-ig', name: '', username: 'nameless_user' }.to_json)
+    messaging = {
+      sender: { id: 'nameless-ig' }, recipient: { id: channel.instagram_id },
+      message: { mid: 'nameless-message', text: 'Hi' }
+    }.with_indifferent_access
+    described_class.new(messaging, channel).perform
+
+    expect(channel.inbox.contacts.last.name).to eq('nameless_user')
+  end
+
+  it 'keeps the display name when the contact has one' do
+    stub_request(:get, 'https://graph.facebook.com/v22.0/named-ig')
+      .with(query: hash_including(access_token: channel.access_token))
+      .to_return(body: { id: 'named-ig', name: 'Named Contact', username: 'named_user' }.to_json)
+    messaging = {
+      sender: { id: 'named-ig' }, recipient: { id: channel.instagram_id },
+      message: { mid: 'named-message', text: 'Hi' }
+    }.with_indifferent_access
+    described_class.new(messaging, channel).perform
+
+    expect(channel.inbox.contacts.last.name).to eq('Named Contact')
+  end
+
   it 'fetches story replies using the inbox login type' do
     request = stub_request(:get, 'https://graph.facebook.com/v22.0/story-message')
               .with(query: { fields: 'story,from', access_token: channel.access_token })

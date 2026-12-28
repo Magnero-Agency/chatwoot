@@ -17,8 +17,10 @@ class Instagram::WebhooksBaseService
 
     update_instagram_profile_link(user) && return if @contact
 
+    # Magnero: name the contact by their username when they have no display name,
+    # instead of a generated name such as "Dark-Star-133".
     @contact_inbox = @inbox.channel.create_contact_inbox(
-      user['id'], user['name']
+      user['id'], user['name'].presence || user['username'].presence
     )
 
     @contact = @contact_inbox.contact
